@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buffet Express</title>
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <header class="encabezado">
+    <a href="index.html" class="logo" style="color: white; text-decoration: none;">
+      <img src="img/escudo-et12.gif" alt="Escudo" class="escudo-header">
+      <span>Buffet Express</span>
+    </a>
+    <nav style="display: flex; gap: 12px; align-items: center;">
+      <button type="button" id="btn-volver-inicio" style="display: none; background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.5); border-radius: 6px; padding: 5px 10px; cursor: pointer;">
+        Inicio
+      </button>
+      <button type="button" id="btn-cerrar-sesion-empleado" style="display: none; background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.5); border-radius: 6px; padding: 5px 10px; cursor: pointer;">
+        Cerrar sesión
+      </button>
+    </nav>
+  </header>
+
+  <main style="max-width: 1100px; margin: 0 auto; padding: 20px; width: 100%; display: grid; gap: 25px;">
+    <section id="selector-sectores" style="background: white; padding: 28px; border-radius: 10px; box-shadow: var(--sombra); max-width: 520px; margin: 20px auto; width: 100%; text-align: center;">
+      <h1 style="color: var(--color-primario-oscuro); margin-bottom: 8px;">Buffet Express</h1>
+      <p style="color: var(--color-texto-suave); margin-bottom: 22px;">Elegí a qué sector querés ingresar:</p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px;">
+        <button type="button" id="btn-ir-alumno" class="boton" style="border: none; cursor: pointer; padding: 14px 18px; font-size: 1rem;">
+          Sector Alumno
+        </button>
+        <button type="button" id="btn-ir-empleado" class="boton" style="border: none; cursor: pointer; padding: 14px 18px; font-size: 1rem; background: var(--color-primario-oscuro);">
+          Sector Empleado
+        </button>
+      </div>
+    </section>
+
+    <section id="apartado-alumno" style="display: none; background: white; padding: 24px; border-radius: 10px; box-shadow: var(--sombra); max-width: 480px; margin: 10px auto; width: 100%;">
+      <h2 style="color: var(--color-primario-oscuro); margin-bottom: 6px;">Sector Alumno</h2>
+      <p style="color: var(--color-texto-suave); margin-bottom: 18px; font-size: 0.92rem;">
+        Ingresá tus datos para continuar al menú.
+      </p>
+
+      <form id="form-alumno" style="display: grid; gap: 12px;">
+        <label style="display: grid; gap: 4px; font-size: 0.9rem;">
+          <strong>Gmail</strong>
+          <input type="email" id="alum_gmail" required placeholder="alumno@gmail.com" style="padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+        </label>
+
+        <label style="display: grid; gap: 4px; font-size: 0.9rem;">
+          <strong>Nombre y apellido</strong>
+          <input type="text" id="alum_nombre" required placeholder="Ej: Juan Pérez" style="padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+        </label>
+
+        <label style="display: grid; gap: 4px; font-size: 0.9rem;">
+          <strong>Curso</strong>
+          <input type="text" id="alum_curso" required placeholder="Ej: 5to 8va" style="padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+        </label>
+
+        <label style="display: grid; gap: 4px; font-size: 0.9rem;">
+          <strong>DNI</strong>
+          <input type="text" id="alum_dni" required inputmode="numeric" placeholder="Sin puntos" style="padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+        </label>
+
+        <button type="submit" class="boton" style="border: none; cursor: pointer; padding: 10px 16px; margin-top: 6px;">
+          Continuar al Menú
+        </button>
+      </form>
+    </section>
+
+    <section id="apartado-auth-empleado" style="display: none; background: white; padding: 24px; border-radius: 10px; box-shadow: var(--sombra); max-width: 480px; margin: 10px auto; width: 100%;">
+      <h2 id="titulo-auth-empleado" style="color: var(--color-primario-oscuro); margin-bottom: 6px;">Sector Empleado</h2>
+      <p id="subtitulo-auth-empleado" style="color: var(--color-texto-suave); margin-bottom: 18px; font-size: 0.92rem;">
+        Ingresá con tu usuario (Gmail) y contraseña.
+      </p>
+
+      <form id="form-auth-empleado" style="display: grid; gap: 12px;">
+        <label style="display: grid; gap: 4px; font-size: 0.9rem;">
+          <strong>Gmail</strong>
+          <input type="email" id="emp_gmail" required placeholder="empleado@gmail.com" style="padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+        </label>
+
+        <label style="display: grid; gap: 4px; font-size: 0.9rem;">
+          <strong>Contraseña</strong>
+          <div style="display: flex; gap: 6px;">
+            <input type="password" id="emp_clave" required style="flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+            <button type="button" onclick="togglePass('emp_clave', this)" style="padding: 8px 10px; cursor: pointer; border: 1px solid #ccc; border-radius: 6px; background: #f5f5f5;">
+              Ver
+            </button>
+          </div>
+        </label>
+
+        <button type="submit" id="btn-submit-emp" class="boton" style="border: none; cursor: pointer; padding: 10px 16px; margin-top: 4px;">
+          Ingresar
+        </button>
+      </form>
+
+      <div id="mensaje-auth-empleado" style="margin-top: 10px; font-weight: bold; font-size: 0.9rem;"></div>
+
+      <div id="bloque-editar-credenciales" style="display: none; margin-top: 20px; padding-top: 18px; border-top: 1px solid #eee; display: grid; gap: 18px;">
+        <form id="form-cambiar-gmail" style="display: grid; gap: 10px;">
+          <strong>Cambiar Gmail</strong>
+          <label style="display: grid; gap: 4px; font-size: 0.88rem;">
+            Nuevo Gmail
+            <input type="email" id="nuevo_gmail" required placeholder="nuevo@gmail.com" style="padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+          </label>
+          <label style="display: grid; gap: 4px; font-size: 0.88rem;">
+            Contraseña actual
+            <div style="display: flex; gap: 6px;">
+              <input type="password" id="clave_actual_gmail" required style="flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+              <button type="button" onclick="togglePass('clave_actual_gmail', this)" style="padding: 8px 10px; cursor: pointer; border: 1px solid #ccc; border-radius: 6px; background: #f5f5f5;">
+                Ver
+              </button>
+            </div>
+          </label>
+          <button type="submit" class="boton" style="border: none; cursor: pointer; padding: 8px 12px;">
+            Guardar nuevo Gmail
+          </button>
+          <div id="msg-cambiar-gmail" style="font-size: 0.85rem; font-weight: bold;"></div>
+        </form>
+
+        <form id="form-cambiar-clave" style="display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid #f0f0f0;">
+          <strong>Cambiar Contraseña</strong>
+          <label style="display: grid; gap: 4px; font-size: 0.88rem;">
+            Contraseña actual
+            <div style="display: flex; gap: 6px;">
+              <input type="password" id="clave_actual_pass" required style="flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+              <button type="button" onclick="togglePass('clave_actual_pass', this)" style="padding: 8px 10px; cursor: pointer; border: 1px solid #ccc; border-radius: 6px; background: #f5f5f5;">
+                Ver
+              </button>
+            </div>
+          </label>
+          <label style="display: grid; gap: 4px; font-size: 0.88rem;">
+            Nueva contraseña
+            <div style="display: flex; gap: 6px;">
+              <input type="password" id="nueva_clave" required style="flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+              <button type="button" onclick="togglePass('nueva_clave', this)" style="padding: 8px 10px; cursor: pointer; border: 1px solid #ccc; border-radius: 6px; background: #f5f5f5;">
+                Ver
+              </button>
+            </div>
+          </label>
+          <button type="submit" class="boton" style="border: none; cursor: pointer; padding: 8px 12px;">
+            Guardar nueva contraseña
+          </button>
+          <div id="msg-cambiar-clave" style="font-size: 0.85rem; font-weight: bold;"></div>
+        </form>
+      </div>
+    </section>
+
+    <div id="panel-empleado-completo" style="display: none; gap: 25px;">
+      <section style="background: white; padding: 20px; border-radius: 10px; box-shadow: var(--sombra);">
+        <h2 style="color: var(--color-primario-oscuro); margin-bottom: 12px;">Alias de Transferencia</h2>
+        <form id="form-alias-buffet" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+          <input type="text" id="emp_alias_buffet" required placeholder="Ej: buffet.express" style="flex: 1; min-width: 220px; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem;">
+          <button type="submit" class="boton" style="border: none; cursor: pointer; padding: 9px 16px;">
+            Guardar alias
+          </button>
+        </form>
+        <div id="msg-alias-buffet" style="margin-top: 8px; font-size: 0.88rem; font-weight: bold;"></div>
+      </section>
+
+      <section style="background: white; padding: 20px; border-radius: 10px; box-shadow: var(--sombra);">
+        <h2 style="color: var(--color-primario-oscuro); margin-bottom: 12px;">Resumen del Día</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; text-align: center;">
+          <div style="background: #eef9f1; padding: 12px; border-radius: 8px; border: 1px solid #c8e6c9;">
+            <div style="font-size: 0.85rem; color: #2e7d32; font-weight: bold;">Recaudado</div>
+            <div id="stat-recaudado" style="font-size: 1.4rem; font-weight: bold; color: #1b5e20;">$0</div>
+          </div>
+          <div style="background: #fff8e1; padding: 12px; border-radius: 8px; border: 1px solid #ffe082;">
+            <div style="font-size: 0.85rem; color: #f57f17; font-weight: bold;">Pendientes</div>
+            <div id="stat-pendientes" style="font-size: 1.4rem; font-weight: bold; color: #f57f17;">0</div>
+          </div>
+          <div style="background: #e3f2fd; padding: 12px; border-radius: 8px; border: 1px solid #90caf9;">
+            <div style="font-size: 0.85rem; color: #1565c0; font-weight: bold;">Listos</div>
+            <div id="stat-listos" style="font-size: 1.4rem; font-weight: bold; color: #0d47a1;">0</div>
+          </div>
+          <div style="background: #f3e5f5; padding: 12px; border-radius: 8px; border: 1px solid #ce93d8;">
+            <div style="font-size: 0.85rem; color: #6a1b9a; font-weight: bold;">Entregados</div>
+            <div id="stat-entregados" style="font-size: 1.4rem; font-weight: bold; color: #4a148c;">0</div>
+          </div>
+        </div>
+      </section>
+
+      <section style="background: white; padding: 20px; border-radius: 10px; box-shadow: var(--sombra);">
+        <h2 style="color: var(--color-primario-oscuro); margin-bottom: 12px;">Bandeja de Pedidos</h2>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+          <input type="text" id="buscar-pedido" placeholder="Buscar por código, alumno, curso o DNI..." style="flex: 1; min-width: 200px; padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+          <select id="filtro-estado-pedido" style="padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+            <option value="todos">Todos los activos</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="listo">Listo</option>
+          </select>
+          <select id="filtro-recreo-pedido" style="padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+            <option value="todos">Todos los recreos</option>
+          </select>
+        </div>
+
+        <div id="lista-pedidos" style="display: grid; gap: 12px;">
+          <p>Cargando pedidos...</p>
+        </div>
+      </section>
+
+      <section style="background: white; padding: 20px; border-radius: 10px; box-shadow: var(--sombra);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+          <h2 style="color: var(--color-primario-oscuro); margin: 0;">Pedidos Entregados</h2>
+          <div style="background: #fdf2f2; border: 1px solid #f5c6cb; padding: 8px 12px; border-radius: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+            <span style="font-size: 0.85rem; color: #721c24;"><strong>Cierre del día:</strong></span>
+            <button type="button" id="btn-borrar-entregados" style="background: #c0392b; color: white; border: none; border-radius: 6px; padding: 7px 13px; cursor: pointer; font-weight: bold; font-size: 0.86rem;">
+              Borrar todos los entregados
+            </button>
+          </div>
+        </div>
+
+        <div id="lista-pedidos-entregados" style="display: grid; gap: 12px;">
+          <p style="color: var(--color-texto-suave);">No hay pedidos entregados.</p>
+        </div>
+      </section>
+
+      <section style="background: white; padding: 20px; border-radius: 10px; box-shadow: var(--sombra);">
+        <h2 style="color: var(--color-primario-oscuro); margin-bottom: 12px;">Productos y Stock</h2>
+
+        <form id="form-nuevo-producto" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 18px; align-items: end;">
+          <label style="display: grid; gap: 4px; font-size: 0.88rem;">
+            <strong>Nombre</strong>
+            <input type="text" id="prod_nombre" required style="padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+          </label>
+          <label style="display: grid; gap: 4px; font-size: 0.88rem;">
+            <strong>Descripción</strong>
+            <input type="text" id="prod_desc" style="padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+          </label>
+          <label style="display: grid; gap: 4px; font-size: 0.88rem;">
+            <strong>Precio ($)</strong>
+            <input type="number" id="prod_precio" min="0" step="any" required style="padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+          </label>
+          <label style="display: grid; gap: 4px; font-size: 0.88rem;">
+            <strong>Stock</strong>
+            <input type="number" id="prod_stock" min="0" value="10" required style="padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+          </label>
+          <button type="submit" class="boton" style="border: none; cursor: pointer; padding: 9px 14px;">
+            Agregar producto
+          </button>
+        </form>
+
+        <div id="lista-admin-productos" style="display: grid; gap: 10px;">
+          <p>Cargando productos...</p>
+        </div>
+      </section>
+
+      <section style="background: white; padding: 20px; border-radius: 10px; box-shadow: var(--sombra);">
+        <h2 style="color: var(--color-primario-oscuro); margin-bottom: 12px;">Horarios de Recreos</h2>
+
+        <form id="form-nuevo-recreo" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 18px; align-items: end;">
+          <label style="display: grid; gap: 4px; font-size: 0.88rem;">
+            <strong>Nombre</strong>
+            <input type="text" id="rec_nombre" required placeholder="Ej: 3° Recreo" style="padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+          </label>
+          <label style="display: grid; gap: 4px; font-size: 0.88rem;">
+            <strong>Hora inicio</strong>
+            <input type="text" id="rec_hora" required placeholder="15:30" style="padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+          </label>
+          <button type="submit" class="boton" style="border: none; cursor: pointer; padding: 9px 14px;">
+            Agregar recreo
+          </button>
+        </form>
+
+        <div id="lista-admin-recreos" style="display: grid; gap: 10px;">
+          <p>Cargando recreos...</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <p>Buffet Express - Sistema local</p>
+  </footer>
+
+  <script>
+    const STORAGE_ALUMNO = 'buffet_alumno_sesion';
+    const KEY_GMAIL = 'hector_gmail';
+    const KEY_CLAVE = 'hector_clave';
+    const KEY_SESION = 'hector_sesion_activa';
+
+    let todosLosPedidos = [];
+    let todosLosRecreos = [];
+    let intervaloRefresco = null;
+
+    function obtenerTotalPedido(p) {
+      const n = Number(p.total);
+      if (!Number.isNaN(n) && n > 0) return n;
+      return (p.items || []).reduce((acc, it) => acc + (Number(it.precio || 0) * Number(it.cantidad || 0)), 0);
+    }
+
+    function togglePass(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const esPass = input.type === 'password';
+      input.type = esPass ? 'text' : 'password';
+      btn.textContent = esPass ? 'Ocultar' : 'Ver';
+    }
+
+    function ocultarTodo() {
+      document.getElementById('selector-sectores').style.display = 'none';
+      document.getElementById('apartado-alumno').style.display = 'none';
+      document.getElementById('apartado-auth-empleado').style.display = 'none';
+      document.getElementById('panel-empleado-completo').style.display = 'none';
+      document.getElementById('btn-volver-inicio').style.display = 'none';
+      document.getElementById('btn-cerrar-sesion-empleado').style.display = 'none';
+    }
+
+    function mostrarSelector() {
+      if (intervaloRefresco) clearInterval(intervaloRefresco);
+      ocultarTodo();
+      document.getElementById('selector-sectores').style.display = 'block';
+    }
+
+    function precargarAlumnoSiExiste() {
+      const raw = localStorage.getItem(STORAGE_ALUMNO);
+      if (!raw) return;
+      try {
+        const d = JSON.parse(raw);
+        if (d.gmail) document.getElementById('alum_gmail').value = d.gmail;
+        if (d.nombre) document.getElementById('alum_nombre').value = d.nombre;
+        if (d.curso) document.getElementById('alum_curso').value = d.curso;
+        if (d.dni) document.getElementById('alum_dni').value = d.dni;
+      } catch {}
+    }
+
+    function mostrarApartadoAlumno() {
+      ocultarTodo();
+      precargarAlumnoSiExiste();
+      document.getElementById('apartado-alumno').style.display = 'block';
+      document.getElementById('btn-volver-inicio').style.display = 'inline-block';
+    }
+
+    function obtenerCredenciales() {
+      return {
+        gmail: localStorage.getItem(KEY_GMAIL) || '',
+        clave: localStorage.getItem(KEY_CLAVE) || ''
+      };
+    }
+
+    function configurarAuthEmpleado() {
+      const { gmail, clave } = obtenerCredenciales();
+      const titulo = document.getElementById('titulo-auth-empleado');
+      const subtitulo = document.getElementById('subtitulo-auth-empleado');
+      const btnSubmit = document.getElementById('btn-submit-emp');
+      const bloqueEditar = document.getElementById('bloque-editar-credenciales');
+
+      if (!gmail || !clave) {
+        titulo.textContent = 'Configurar Sector Empleado';
+        subtitulo.textContent = 'Primera vez: registrá el Gmail y la contraseña del empleado.';
+        btnSubmit.textContent = 'Registrar y entrar';
+        bloqueEditar.style.display = 'none';
+      } else {
+        titulo.textContent = 'Sector Empleado';
+        subtitulo.textContent = `Usuario actual: ${gmail}`;
+        btnSubmit.textContent = 'Ingresar';
+        bloqueEditar.style.display = 'grid';
+      }
+    }
+
+    function mostrarApartadoEmpleado() {
+      if (sessionStorage.getItem(KEY_SESION) === '1') {
+        mostrarPanelEmpleado();
+        return;
+      }
+      ocultarTodo();
+      configurarAuthEmpleado();
+      document.getElementById('apartado-auth-empleado').style.display = 'block';
+      document.getElementById('btn-volver-inicio').style.display = 'inline-block';
+    }
+
+    function cargarAliasEmpleado() {
+      fetch('/api/config/alias')
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.alias) {
+            document.getElementById('emp_alias_buffet').value = data.alias;
+          }
+        });
+    }
+
+    function mostrarPanelEmpleado() {
+      ocultarTodo();
+      document.getElementById('panel-empleado-completo').style.display = 'grid';
+      document.getElementById('btn-cerrar-sesion-empleado').style.display = 'inline-block';
+
+      cargarAliasEmpleado();
+      cargarPedidos();
+      cargarAdminProductos();
+      cargarAdminRecreos();
+
+      if (intervaloRefresco) clearInterval(intervaloRefresco);
+      intervaloRefresco = setInterval(() => {
+        if (sessionStorage.getItem(KEY_SESION) === '1') {
+          cargarPedidos();
+        }
+      }, 10000);
+    }
+
+    document.getElementById('form-alias-buffet').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const alias = document.getElementById('emp_alias_buffet').value.trim();
+      const msg = document.getElementById('msg-alias-buffet');
+      if (!alias) return;
+
+      fetch('/api/admin/config/alias', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ alias })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.ok) {
+          msg.style.color = '#27ae60';
+          msg.textContent = `Alias guardado: ${data.alias}`;
+        } else {
+          msg.style.color = '#c0392b';
+          msg.textContent = data.mensaje || 'Error al guardar el alias.';
+        }
+      })
+      .catch(() => {
+        msg.style.color = '#c0392b';
+        msg.textContent = 'No se pudo conectar con el servidor.';
+      });
+    });
+
+    document.getElementById('btn-ir-alumno').addEventListener('click', mostrarApartadoAlumno);
+    document.getElementById('btn-ir-empleado').addEventListener('click', mostrarApartadoEmpleado);
+    document.getElementById('btn-volver-inicio').addEventListener('click', mostrarSelector);
+
+    document.getElementById('form-alumno').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const datos = {
+        gmail: document.getElementById('alum_gmail').value.trim(),
+        nombre: document.getElementById('alum_nombre').value.trim(),
+        curso: document.getElementById('alum_curso').value.trim(),
+        dni: document.getElementById('alum_dni').value.trim()
+      };
+      if (!datos.gmail || !datos.nombre || !datos.curso || !datos.dni) return;
+      localStorage.setItem(STORAGE_ALUMNO, JSON.stringify(datos));
+      window.location.href = 'menu.html';
+    });
+
+    document.getElementById('form-auth-empleado').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const gmailIngresado = document.getElementById('emp_gmail').value.trim().toLowerCase();
+      const claveIngresada = document.getElementById('emp_clave').value;
+      const msg = document.getElementById('mensaje-auth-empleado');
+      const { gmail, clave } = obtenerCredenciales();
+
+      if (!gmail || !clave) {
+        localStorage.setItem(KEY_GMAIL, gmailIngresado);
+        localStorage.setItem(KEY_CLAVE, claveIngresada);
+        sessionStorage.setItem(KEY_SESION, '1');
+        msg.textContent = '';
+        mostrarPanelEmpleado();
+        return;
+      }
+
+      if (gmailIngresado === gmail.toLowerCase() && claveIngresada === clave) {
+        sessionStorage.setItem(KEY_SESION, '1');
+        msg.textContent = '';
+        mostrarPanelEmpleado();
+      } else {
+        msg.style.color = '#c0392b';
+        msg.textContent = 'Gmail o contraseña incorrectos.';
+      }
+    });
+
+    document.getElementById('btn-cerrar-sesion-empleado').addEventListener('click', function () {
+      sessionStorage.removeItem(KEY_SESION);
+      document.getElementById('emp_clave').value = '';
+      mostrarApartadoEmpleado();
+    });
+
+    document.getElementById('form-cambiar-gmail').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const nuevoGmail = document.getElementById('nuevo_gmail').value.trim().toLowerCase();
+      const claveActual = document.getElementById('clave_actual_gmail').value;
+      const msg = document.getElementById('msg-cambiar-gmail');
+      const { clave } = obtenerCredenciales();
+
+      if (claveActual !== clave) {
+        msg.style.color = '#c0392b';
+        msg.textContent = 'La contraseña actual no coincide.';
+        return;
+      }
+
+      localStorage.setItem(KEY_GMAIL, nuevoGmail);
+      document.getElementById('subtitulo-auth-empleado').textContent = `Usuario actual: ${nuevoGmail}`;
+      msg.style.color = '#27ae60';
+      msg.textContent = 'Gmail actualizado.';
+      this.reset();
+    });
+
+    document.getElementById('form-cambiar-clave').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const claveActual = document.getElementById('clave_actual_pass').value;
+      const nuevaClave = document.getElementById('nueva_clave').value;
+      const msg = document.getElementById('msg-cambiar-clave');
+      const { clave } = obtenerCredenciales();
+
+      if (claveActual !== clave) {
+        msg.style.color = '#c0392b';
+        msg.textContent = 'La contraseña actual no coincide.';
+        return;
+      }
+
+      localStorage.setItem(KEY_CLAVE, nuevaClave);
+      msg.style.color = '#27ae60';
+      msg.textContent = 'Contraseña actualizada.';
+      this.reset();
+    });
+
+    function calcularEstadisticas() {
+      let recaudado = 0;
+      let pendientes = 0;
+      let listos = 0;
+      let entregados = 0;
+
+      todosLosPedidos.forEach(p => {
+        if (p.pago_confirmado) recaudado += obtenerTotalPedido(p);
+        if (p.estado === 'pendiente') pendientes++;
+        else if (p.estado === 'listo') listos++;
+        else if (p.estado === 'entregado') entregados++;
+      });
+
+      document.getElementById('stat-recaudado').textContent = `$${recaudado}`;
+      document.getElementById('stat-pendientes').textContent = pendientes;
+      document.getElementById('stat-listos').textContent = listos;
+      document.getElementById('stat-entregados').textContent = entregados;
+    }
+
+    document.getElementById('btn-borrar-entregados').addEventListener('click', function () {
+      const cantidadEntregados = todosLosPedidos.filter(p => p.estado === 'entregado').length;
+      if (!cantidadEntregados) {
+        alert('No hay pedidos entregados para borrar.');
+        return;
+      }
+      if (!confirm(`¿Seguro que querés borrar todos los pedidos entregados (${cantidadEntregados}) al cierre del día?`)) return;
+
+      fetch('/api/admin/pedidos-entregados', { method: 'DELETE' })
+        .then(res => res.json())
+        .then(data => {
+          if (!data.ok) {
+            alert(data.mensaje || 'No se pudieron borrar los pedidos entregados.');
+            return;
+          }
+          cargarPedidos();
+        });
+    });
+
+    function renderPedidos() {
+      const texto = (document.getElementById('buscar-pedido').value || '').trim().toLowerCase();
+      const estadoFiltro = document.getElementById('filtro-estado-pedido').value;
+      const recreoFiltro = document.getElementById('filtro-recreo-pedido').value;
+      const cont = document.getElementById('lista-pedidos');
+      const contEntregados = document.getElementById('lista-pedidos-entregados');
+
+      const pedidosActivos = todosLosPedidos.filter(p => p.estado !== 'entregado');
+      const pedidosEntregados = todosLosPedidos.filter(p => p.estado === 'entregado');
+
+      const filtrados = pedidosActivos.filter(p => {
+        const coincideEstado = estadoFiltro === 'todos' || p.estado === estadoFiltro;
+        const coincideRecreo = recreoFiltro === 'todos' || String(p.recreo_id) === recreoFiltro;
+        const coincideTexto =
+          !texto ||
+          String(p.codigo || '').toLowerCase().includes(texto) ||
+          String(p.alumno_nombre || '').toLowerCase().includes(texto) ||
+          String(p.curso || '').toLowerCase().includes(texto) ||
+          String(p.dni || '').toLowerCase().includes(texto);
+        return coincideEstado && coincideRecreo && coincideTexto;
+      });
+
+      if (!filtrados.length) {
+        cont.innerHTML = '<p style="color: var(--color-texto-suave);">No hay pedidos activos en la bandeja.</p>';
+      } else {
+        cont.innerHTML = filtrados.map(p => {
+          const totalPedido = obtenerTotalPedido(p);
+          const itemsHtml = (p.items || [])
+            .map(it => `<li>${it.cantidad}x ${it.nombre} ($${it.precio * it.cantidad})</li>`)
+            .join('');
+
+          const comprobanteHtml = p.metodo_pago === 'transferencia' && p.comprobante
+            ? `<div style="margin-top: 6px;"><a href="${p.comprobante}" target="_blank" style="font-size: 0.85rem; color: var(--color-primario-oscuro);">Ver comprobante de transferencia</a></div>`
+            : '';
+
+          return `
+            <div style="border: 1px solid #e2e2e2; border-radius: 8px; padding: 14px; display: grid; gap: 8px;">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
+                <strong>${p.codigo} — ${p.alumno_nombre} (${p.curso})</strong>
+                <strong style="font-size: 1.3rem;">Total: $${totalPedido}</strong>
+              </div>
+              <div style="font-size: 0.88rem; color: var(--color-texto-suave);">
+                ${p.dni ? `DNI: ${p.dni} | ` : ''}${p.gmail ? `Gmail: ${p.gmail} | ` : ''}Recreo: ${p.recreo_nombre || '-'} (${p.hora_inicio || ''}) | Pago: ${p.metodo_pago}
+              </div>
+              ${comprobanteHtml}
+              <ul style="margin-left: 18px; font-size: 0.9rem;">${itemsHtml}</ul>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 4px;">
+                <label style="font-size: 0.88rem;">
+                  Estado:
+                  <select onchange="actualizarPedido(${p.id}, { estado: this.value })" style="padding: 4px 8px; border-radius: 5px; border: 1px solid #ccc;">
+                    <option value="pendiente" ${p.estado === 'pendiente' ? 'selected' : ''}>Pendiente</option>
+                    <option value="listo" ${p.estado === 'listo' ? 'selected' : ''}>Listo</option>
+                    <option value="entregado">Entregado</option>
+                  </select>
+                </label>
+                <label style="font-size: 0.88rem; display: flex; align-items: center; gap: 4px;">
+                  <input type="checkbox" ${p.pago_confirmado ? 'checked' : ''} onchange="actualizarPedido(${p.id}, { pago_confirmado: this.checked ? 1 : 0 })">
+                  Pago confirmado
+                </label>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (!pedidosEntregados.length) {
+        contEntregados.innerHTML = '<p style="color: var(--color-texto-suave);">No hay pedidos entregados.</p>';
+      } else {
+        contEntregados.innerHTML = pedidosEntregados.map(p => {
+          const totalPedido = obtenerTotalPedido(p);
+          const itemsHtml = (p.items || [])
+            .map(it => `<li>${it.cantidad}x ${it.nombre} ($${it.precio * it.cantidad})</li>`)
+            .join('');
+
+          return `
+            <div style="border: 1px solid #e2e2e2; border-radius: 8px; padding: 14px; display: grid; gap: 8px; background: #fafafa;">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
+                <strong>${p.codigo} — ${p.alumno_nombre} (${p.curso})</strong>
+                <strong style="font-size: 1.2rem;">Total: $${totalPedido}</strong>
+              </div>
+              <div style="font-size: 0.88rem; color: var(--color-texto-suave);">
+                ${p.dni ? `DNI: ${p.dni} | ` : ''}${p.gmail ? `Gmail: ${p.gmail} | ` : ''}Recreo: ${p.recreo_nombre || '-'} (${p.hora_inicio || ''}) | Pago: ${p.metodo_pago} ${p.pago_confirmado ? '(Confirmado)' : '(Pendiente)'}
+              </div>
+              <ul style="margin-left: 18px; font-size: 0.9rem;">${itemsHtml}</ul>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 4px;">
+                <label style="font-size: 0.88rem;">
+                  Devolver a bandeja:
+                  <select onchange="actualizarPedido(${p.id}, { estado: this.value })" style="padding: 4px 8px; border-radius: 5px; border: 1px solid #ccc;">
+                    <option value="entregado" selected>Entregado</option>
+                    <option value="listo">Listo</option>
+                    <option value="pendiente">Pendiente</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function cargarPedidos() {
+      fetch('/api/admin/pedidos')
+        .then(res => res.json())
+        .then(data => {
+          todosLosPedidos = Array.isArray(data) ? data : [];
+          calcularEstadisticas();
+          renderPedidos();
+        });
+    }
+
+    function actualizarPedido(id, cambios) {
+      fetch(`/api/admin/pedidos/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cambios)
+      }).then(() => cargarPedidos());
+    }
+
+    document.getElementById('buscar-pedido').addEventListener('input', renderPedidos);
+    document.getElementById('filtro-estado-pedido').addEventListener('change', renderPedidos);
+    document.getElementById('filtro-recreo-pedido').addEventListener('change', renderPedidos);
+
+    function cargarAdminProductos() {
+      fetch('/api/admin/productos')
+        .then(res => res.json())
+        .then(productos => {
+          const cont = document.getElementById('lista-admin-productos');
+          if (!productos.length) {
+            cont.innerHTML = '<p>No hay productos cargados.</p>';
+            return;
+          }
+
+          cont.innerHTML = productos.map(p => `
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border: 1px solid #eee; padding: 10px 12px; border-radius: 8px;">
+              <div>
+                <strong>${p.nombre}</strong>
+                <div style="font-size: 0.85rem; color: var(--color-texto-suave);">${p.descripcion || ''}</div>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                <label style="font-size: 0.85rem;">
+                  Precio:
+                  <input type="number" id="precio-${p.id}" value="${p.precio}" min="0" step="any" style="width: 85px; padding: 4px; border: 1px solid #ccc; border-radius: 5px;">
+                </label>
+                <label style="font-size: 0.85rem;">
+                  Stock:
+                  <input type="number" id="stock-${p.id}" value="${p.stock ?? 0}" min="0" style="width: 70px; padding: 4px; border: 1px solid #ccc; border-radius: 5px;">
+                </label>
+                <label style="font-size: 0.85rem; display: flex; align-items: center; gap: 4px;">
+                  <input type="checkbox" id="disp-${p.id}" ${p.disponible ? 'checked' : ''}>
+                  Disponible
+                </label>
+                <button type="button" onclick="guardarProducto(${p.id})" class="boton" style="border: none; cursor: pointer; padding: 5px 10px;">
+                  Guardar
+                </button>
+                <button type="button" onclick="eliminarProducto(${p.id})" style="background: #c0392b; color: white; border: none; border-radius: 5px; cursor: pointer; padding: 5px 9px;">
+                  Eliminar
+                </button>
+              </div>
+            </div>
+          `).join('');
+        });
+    }
+
+    function guardarProducto(id) {
+      const precio = Number(document.getElementById(`precio-${id}`).value);
+      const stock = Number(document.getElementById(`stock-${id}`).value);
+      const disponible = document.getElementById(`disp-${id}`).checked ? 1 : 0;
+
+      fetch(`/api/admin/productos/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ precio, stock, disponible })
+      }).then(() => cargarAdminProductos());
+    }
+
+    function eliminarProducto(id) {
+      if (!confirm('¿Seguro que querés eliminar este producto?')) return;
+      fetch(`/api/admin/productos/${id}`, { method: 'DELETE' })
+        .then(() => cargarAdminProductos());
+    }
+
+    document.getElementById('form-nuevo-producto').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const nombre = document.getElementById('prod_nombre').value.trim();
+      const descripcion = document.getElementById('prod_desc').value.trim();
+      const precio = Number(document.getElementById('prod_precio').value);
+      const stock = Number(document.getElementById('prod_stock').value);
+
+      fetch('/api/admin/productos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre, descripcion, precio, stock })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.ok) {
+          this.reset();
+          document.getElementById('prod_stock').value = 10;
+          cargarAdminProductos();
+        }
+      });
+    });
+
+    function cargarAdminRecreos() {
+      fetch('/api/admin/recreos')
+        .then(res => res.json())
+        .then(recreos => {
+          todosLosRecreos = recreos;
+          const selFiltro = document.getElementById('filtro-recreo-pedido');
+          selFiltro.innerHTML = '<option value="todos">Todos los recreos</option>' + recreos.map(r =>
+            `<option value="${r.id}">${r.nombre}</option>`
+          ).join('');
+
+          const cont = document.getElementById('lista-admin-recreos');
+          cont.innerHTML = recreos.map(r => `
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border: 1px solid #eee; padding: 10px 12px; border-radius: 8px;">
+              <strong>${r.nombre}</strong>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                <label style="font-size: 0.85rem;">
+                  Hora:
+                  <input type="text" id="hora-${r.id}" value="${r.hora_inicio}" style="width: 75px; padding: 4px; border: 1px solid #ccc; border-radius: 5px;">
+                </label>
+                <label style="font-size: 0.85rem; display: flex; align-items: center; gap: 4px;">
+                  <input type="checkbox" id="act-${r.id}" ${r.activo ? 'checked' : ''}>
+                  Activo
+                </label>
+                <button type="button" onclick="guardarRecreo(${r.id})" class="boton" style="border: none; cursor: pointer; padding: 5px 10px;">
+                  Guardar
+                </button>
+                <button type="button" onclick="eliminarRecreo(${r.id})" style="background: #c0392b; color: white; border: none; border-radius: 5px; cursor: pointer; padding: 5px 9px;">
+                  Eliminar
+                </button>
+              </div>
+            </div>
+          `).join('');
+        });
+    }
+
+    function guardarRecreo(id) {
+      const hora_inicio = document.getElementById(`hora-${id}`).value.trim();
+      const activo = document.getElementById(`act-${id}`).checked ? 1 : 0;
+
+      fetch(`/api/admin/recreos/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hora_inicio, activo })
+      }).then(() => cargarAdminRecreos());
+    }
+
+    function eliminarRecreo(id) {
+      if (!confirm('¿Seguro que querés eliminar este recreo?')) return;
+      fetch(`/api/admin/recreos/${id}`, { method: 'DELETE' })
+        .then(() => cargarAdminRecreos());
+    }
+
+    document.getElementById('form-nuevo-recreo').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const nombre = document.getElementById('rec_nombre').value.trim();
+      const hora_inicio = document.getElementById('rec_hora').value.trim();
+
+      fetch('/api/admin/recreos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre, hora_inicio, minutos_corte: 5 })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.ok) {
+          this.reset();
+          cargarAdminRecreos();
+        }
+      });
+    });
+
+    if (sessionStorage.getItem(KEY_SESION) === '1') {
+      mostrarPanelEmpleado();
+    } else {
+      mostrarSelector();
+    }
+  </script>
+</body>
+</html>

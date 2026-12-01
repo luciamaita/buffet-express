@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin - Buffet Express</title>
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <header class="encabezado">
+    <a href="index.html" class="logo" style="color: white; text-decoration: none;">🍔 Buffet Express</a>
+    <nav style="display: flex; gap: 15px; align-items: center;">
+      <a href="menu.html" style="color: white; text-decoration: none;">Ir al Menú</a>
+      <button type="button" id="btn-bloquear" onclick="bloquearPanel()" style="display: none; background: rgba(0,0,0,0.2); color: white; border: 1px solid rgba(255,255,255,0.4); border-radius: 6px; padding: 5px 10px; cursor: pointer;">
+        Bloquear
+      </button>
+    </nav>
+  </header>
+
+  <main style="max-width: 1000px; margin: 0 auto; padding: 20px; width: 100%; display: grid; gap: 30px;">
+    <!-- Acceso protegido arriba de todo -->
+    <section id="acceso-hector" style="background: white; padding: 24px; border-radius: 10px; box-shadow: var(--sombra); max-width: 420px; width: 100%; justify-self: center;">
+      <h1 style="color: var(--color-primario-oscuro); margin-bottom: 6px; font-size: 1.4rem;">Sector de Héctor</h1>
+      <p style="color: var(--color-texto-suave); font-size: 0.9rem; margin-bottom: 16px;">
+        Ingresá la contraseña para ver y gestionar pedidos, pagos y horarios de recreos.
+      </p>
+
+      <form id="form-clave" style="display: grid; gap: 12px;">
+        <label style="display: grid; gap: 5px; font-size: 0.9rem;">
+          <strong>Contraseña</strong>
+          <input type="password" id="clave-input" required placeholder="Escribí la contraseña" style="padding: 9px; border: 1px solid #ccc; border-radius: 6px;">
+        </label>
+        <button type="submit" class="boton" style="border: none; cursor: pointer; padding: 10px 14px;">
+          Ingresar al panel
+        </button>
+      </form>
+
+      <p id="error-clave" style="color: #c0392b; font-weight: bold; font-size: 0.88rem; margin-top: 10px; display: none;">
+        Contraseña incorrecta.
+      </p>
+    </section>
+
+    <!-- Contenido visible recién al validar la contraseña -->
+    <div id="contenido-admin" style="display: none; gap: 30px;">
+      <section>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+          <div>
+            <h2 style="color: var(--color-primario-oscuro);">Panel de Pedidos y Pagos</h2>
+            <small id="estado-sync" style="color: var(--color-texto-suave);"></small>
+          </div>
+          <button type="button" id="btn-actualizar" class="boton" onclick="cargarTodo(true)" style="border: none; cursor: pointer; padding: 8px 14px;">Actualizar</button>
+        </div>
+
+        <div id="lista-pedidos" style="display: grid; gap: 15px;">
+          <p>Cargando pedidos...</p>
+        </div>
+      </section>
+
+      <section style="background: white; padding: 20px; border-radius: 10px; box-shadow: var(--sombra); margin-top: 25px;">
+        <h2 style="color: var(--color-primario-oscuro); margin-bottom: 6px;">Horarios de Recreos</h2>
+        <p style="color: var(--color-texto-suave); font-size: 0.9rem; margin-bottom: 15px;">
+          Modificá la hora de inicio, los minutos de corte o si el recreo está activo.
+        </p>
+        <div id="lista-recreos" style="display: grid; gap: 12px;">
+          <p>Cargando recreos...</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <p>Panel de gestión local - Buffet Express</p>
+  </footer>
+
+  <script>
+    const CLAVE_HECTOR = 'hector123';
+    const ESTADOS = ['pendiente', 'aceptado', 'preparando', 'listo', 'entregado', 'cancelado'];
+
+    function mostrarPanel() {
+      document.getElementById('acceso-hector').style.display = 'none';
+      document.getElementById('contenido-admin').style.display = 'block';
+      document.getElementById('btn-bloquear').style.display = 'inline-block';
+      cargarTodo(false);
+    }
+
+    function bloquearPanel() {
+      sessionStorage.removeItem('hector_autorizado');
+      document.getElementById('contenido-admin').style.display = 'none';
+      document.getElementById('btn-bloquear').style.display = 'none';
+      document.getElementById('acceso-hector').style.display = 'block';
+      document.getElementById('clave-input').value = '';
+      document.getElementById('error-clave').style.display = 'none';
+    }
+
+    document.getElementById('form-clave').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const ingresada = document.getElementById('clave-input').value;
+      const errorEl = document.getElementById('error-clave');
+
+      if (ingresada === CLAVE_HECTOR) {
+        sessionStorage.setItem('hector_autorizado', '1');
+        errorEl.style.display = 'none';
+        mostrarPanel();
+      } else {
+        errorEl.style.display = 'block';
+      }
+    });
+
+    function cargarPedidos(mostrarAviso = false) {
+      const btn = document.getElementById('btn-actualizar');
+      const sync = document.getElementById('estado-sync');
+      if (btn) btn.textContent = 'Actualizando...';
+
+      return fetch('/api/admin/pedidos')
+        .then(res => res.json())
+        .then(pedidos => {
+          const cont = document.getElementById('lista-pedidos');
+          if (!pedidos.length) {
+            cont.innerHTML = '<p style="color: var(--color-texto-suave);">Todavía no hay pedidos cargados.</p>';
+          } else {
+            cont.innerHTML = pedidos.map(p => {
+              const total = p.items.reduce((acc, it) => acc + (it.precio * it.cantidad), 0);
+              const itemsTexto = p.items.map(it => `${it.cantidad}x ${it.nombre} ($${it.precio})`).join(', ');
+              const opcionesEstado = ESTADOS.map(est =>
+                `<option value="${est}" ${p.estado === est ? 'selected' : ''}>${est}</option>`
+              ).join('');
+
+              return `
+                <div style="background: white; padding: 18px; border-radius: 10px; box-shadow: var(--sombra);">
+                  <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+                    <div>
+                      <strong style="font-size: 1.15rem; color: var(--color-primario-oscuro);">${p.codigo}</strong>
+                      <span style="margin-left: 10px; font-weight: bold;">${p.alumno_nombre}</span>
+                      <span style="color: var(--color-texto-suave);">(${p.curso})</span>
+                    </div>
+                    <div style="font-weight: bold; font-size: 1.1rem;">Total: $${total}</div>
+                  </div>
+
+                  <p style="margin-bottom: 6px; font-size: 0.95rem;">
+                    <strong>Recreo:</strong> ${p.recreo_nombre} (${p.hora_inicio} hs) ·
+                    <strong>Pago:</strong> ${p.metodo_pago}
+                  </p>
+
+                  <p style="margin-bottom: 14px; color: var(--color-texto-suave); font-size: 0.9rem;">
+                    <strong>Productos:</strong> ${itemsTexto || 'Sin ítems'}
+                  </p>
+
+                  <div style="display: flex; flex-wrap: wrap; gap: 15px; align-items: center; padding-top: 10px; border-top: 1px solid #eee;">
+                    <label style="font-size: 0.9rem;">
+                      <strong>Estado:</strong>
+                      <select onchange="actualizarPedido(${p.id}, { estado: this.value })" style="padding: 5px 8px; border-radius: 5px; border: 1px solid #ccc; margin-left: 5px;">
+                        ${opcionesEstado}
+                      </select>
+                    </label>
+
+                    <label style="font-size: 0.9rem; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                      <input type="checkbox" ${p.pago_confirmado ? 'checked' : ''} onchange="actualizarPedido(${p.id}, { pago_confirmado: this.checked })">
+                      <strong>Pago confirmado</strong>
+                    </label>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+
+          const hora = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          if (sync) {
+            sync.textContent = mostrarAviso
+              ? `Actualizado a las ${hora} (${pedidos.length} pedido(s))`
+              : `Última carga: ${hora}`;
+          }
+        })
+        .catch(() => {
+          const sync = document.getElementById('estado-sync');
+          if (sync) sync.textContent = 'No se pudo conectar con el servidor.';
+        })
+        .finally(() => {
+          if (btn) btn.textContent = 'Actualizar';
+        });
+    }
+
+    function cargarRecreos() {
+      return fetch('/api/admin/recreos')
+        .then(res => res.json())
+        .then(recreos => {
+          const cont = document.getElementById('lista-recreos');
+          if (!recreos.length) {
+            cont.innerHTML = '<p style="color: var(--color-texto-suave);">No hay recreos cargados.</p>';
+            return;
+          }
+
+          cont.innerHTML = recreos.map(r => `
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 12px; border: 1px solid #eee; border-radius: 8px;">
+              <div>
+                <strong>${r.nombre}</strong>
+              </div>
+
+              <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+                <label style="font-size: 0.85rem;">
+                  Hora inicio:
+                  <input type="time" id="hora-${r.id}" value="${r.hora_inicio}" style="padding: 5px; border: 1px solid #ccc; border-radius: 5px; margin-left: 4px;">
+                </label>
+
+                <label style="font-size: 0.85rem;">
+                  Corte (min):
+                  <input type="number" id="corte-${r.id}" value="${r.minutos_corte ?? 0}" min="0" style="width: 70px; padding: 5px; border: 1px solid #ccc; border-radius: 5px; margin-left: 4px;">
+                </label>
+
+                <label style="font-size: 0.85rem; display: flex; align-items: center; gap: 4px; cursor: pointer;">
+                  <input type="checkbox" id="activo-${r.id}" ${r.activo ? 'checked' : ''}>
+                  Activo
+                </label>
+
+                <button type="button" class="boton" onclick="guardarRecreo(${r.id})" style="border: none; cursor: pointer; padding: 6px 12px;">Guardar</button>
+              </div>
+            </div>
+          `).join('');
+        });
+    }
+
+    function guardarRecreo(id) {
+      const hora_inicio = document.getElementById(`hora-${id}`).value;
+      const minutos_corte = Number(document.getElementById(`corte-${id}`).value);
+      const activo = document.getElementById(`activo-${id}`).checked;
+
+      fetch(`/api/admin/recreos/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hora_inicio, minutos_corte, activo })
+      })
+      .then(res => res.json())
+      .then(res => {
+        if (res.ok) {
+          alert('Recreo actualizado');
+          cargarRecreos();
+          cargarPedidos(false);
+        } else {
+          alert('Error al guardar recreo: ' + res.mensaje);
+        }
+      });
+    }
+
+    function actualizarPedido(id, cambios) {
+      fetch(`/api/admin/pedidos/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cambios)
+      })
+      .then(res => res.json())
+      .then(res => {
+        if (!res.ok) {
+          alert('Error al actualizar: ' + res.mensaje);
+        }
+        cargarPedidos(true);
+      });
+    }
+
+    function cargarTodo(mostrarAviso = false) {
+      cargarPedidos(mostrarAviso);
+      cargarRecreos();
+    }
+
+    if (sessionStorage.getItem('hector_autorizado') === '1') {
+      mostrarPanel();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menú - Buffet Express</title>
+  <link rel="stylesheet" href="css/base.css">
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+  <header class="encabezado">
+    <a href="index.html" class="logo" style="color: white; text-decoration: none;">
+      <img src="img/escudo-et12.gif" alt="Escudo" class="escudo-header">
+      <span>Buffet Express</span>
+    </a>
+    <nav style="display: flex; gap: 12px; align-items: center;">
+      <span id="badge-alumno" style="display: none; color: white; font-size: 0.9rem;"></span>
+      <button type="button" id="btn-cambiar-alumno" style="display: none; background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.5); border-radius: 6px; padding: 5px 10px; cursor: pointer;">
+        Cambiar datos
+      </button>
+      <a href="index.html" style="color: white; text-decoration: none;">Inicio</a>
+    </nav>
+  </header>
+
+  <main style="max-width: 1000px; margin: 0 auto; padding: 20px; width: 100%; display: grid; gap: 25px;">
+    <section id="panel-login-alumno" style="background: white; padding: 24px; border-radius: 10px; box-shadow: var(--sombra); max-width: 480px; margin: 10px auto; width: 100%;">
+      <h1 style="color: var(--color-primario-oscuro); margin-bottom: 6px;">Ingreso al Menú</h1>
+      <p style="color: var(--color-texto-suave); margin-bottom: 18px; font-size: 0.92rem;">
+        Completá tus datos para ver el menú y hacer tu pedido.
+      </p>
+
+      <form id="form-login-alumno" style="display: grid; gap: 12px;">
+        <label style="display: grid; gap: 4px; font-size: 0.9rem;">
+          <strong>Gmail</strong>
+          <input type="email" id="login_gmail" required placeholder="alumno@gmail.com" style="padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+        </label>
+
+        <label style="display: grid; gap: 4px; font-size: 0.9rem;">
+          <strong>Nombre y apellido</strong>
+          <input type="text" id="login_nombre" required placeholder="Ej: Juan Pérez" style="padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+        </label>
+
+        <label style="display: grid; gap: 4px; font-size: 0.9rem;">
+          <strong>Curso</strong>
+          <input type="text" id="login_curso" required placeholder="Ej: 5to 8va" style="padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+        </label>
+
+        <label style="display: grid; gap: 4px; font-size: 0.9rem;">
+          <strong>DNI</strong>
+          <input type="text" id="login_dni" required inputmode="numeric" placeholder="Sin puntos" style="padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+        </label>
+
+        <button type="submit" class="boton" style="border: none; cursor: pointer; padding: 10px 16px; margin-top: 6px;">
+          Entrar al Menú
+        </button>
+      </form>
+    </section>
+
+    <div id="contenido-menu" style="display: none; gap: 25px;">
+      <div style="display: flex; gap: 10px; border-bottom: 2px solid #eee; padding-bottom: 10px;">
+        <button type="button" id="tab-menu" class="boton" style="border: none; cursor: pointer; padding: 8px 16px;">Ver Menú</button>
+        <button type="button" id="tab-mis-pedidos" style="border: 1px solid #ccc; background: white; border-radius: 6px; cursor: pointer; padding: 8px 16px; font-weight: bold;">Mis Pedidos</button>
+      </div>
+
+      <div id="vista-hacer-pedido" style="display: grid; gap: 25px;">
+        <section>
+          <h1 style="color: var(--color-primario-oscuro); margin-bottom: 15px;">Menú Disponible</h1>
+          <div id="lista-productos" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 15px;">
+            <p>Cargando menú...</p>
+          </div>
+        </section>
+
+        <section style="background: white; padding: 20px; border-radius: 10px; box-shadow: var(--sombra);">
+          <h2 style="color: var(--color-primario-oscuro); margin-bottom: 12px;">Tu Carrito</h2>
+          <div id="carrito-items" style="margin-bottom: 15px;">
+            <p style="color: var(--color-texto-suave);">El carrito está vacío.</p>
+          </div>
+          <p id="carrito-total" style="font-weight: bold; font-size: 1.25rem; margin-bottom: 18px;">Total: $0</p>
+
+          <div id="resumen-alumno" style="background: #f8f9fa; padding: 10px 12px; border-radius: 8px; margin-bottom: 14px; font-size: 0.9rem;"></div>
+
+          <form id="form-pedido" style="display: grid; gap: 12px; max-width: 520px;">
+            <label style="display: grid; gap: 4px; font-size: 0.9rem;">
+              <strong>Recreo de entrega</strong>
+              <select id="recreo_id" required style="padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+                <option value="">Cargando recreos...</option>
+              </select>
+            </label>
+
+            <label style="display: grid; gap: 4px; font-size: 0.9rem;">
+              <strong>Método de pago</strong>
+              <select id="metodo_pago" required style="padding: 8px; border: 1px solid #ccc; border-radius: 6px;">
+                <option value="transferencia">Transferencia</option>
+                <option value="efectivo">Efectivo</option>
+              </select>
+            </label>
+
+            <div id="bloque-comprobante" style="display: grid; gap: 10px; background: #fff8f0; border: 1px solid #f0c99a; padding: 14px; border-radius: 8px;">
+              <div style="font-size: 1.15rem;">
+                <strong>Alias:</strong> <span id="alias_fijo" style="font-size: 1.2rem; font-weight: bold; color: var(--color-primario-oscuro);">buffet.express</span>
+              </div>
+
+              <label style="display: grid; gap: 4px; font-size: 0.9rem;">
+                <strong>Comprobante de transferencia (imagen)</strong>
+                <input type="file" id="archivo_comprobante" accept="image/png,image/jpeg,image/webp" style="padding: 6px; background: white; border: 1px solid #ccc; border-radius: 6px;">
+              </label>
+
+              <div id="estado-ocr" style="font-size: 0.86rem; font-weight: bold; color: var(--color-primario-oscuro);"></div>
+              <div id="checklist-ocr" style="display: none; font-size: 0.84rem; background: white; padding: 10px; border-radius: 6px; border: 1px solid #e5e5e5; line-height: 1.5;"></div>
+            </div>
+
+            <button type="submit" class="boton" style="border: none; cursor: pointer; padding: 10px 16px; margin-top: 4px;">
+              Confirmar Pedido
+            </button>
+          </form>
+
+          <div id="mensaje-pedido" style="margin-top: 14px; font-weight: bold;"></div>
+
+          <div id="ticket-box" style="display: none; margin-top: 18px; padding: 16px; border: 2px dashed #ccc; border-radius: 10px; background: #fafafa; max-width: 520px;">
+            <h3 style="color: var(--color-primario-oscuro); margin-bottom: 8px;">Ticket de Compra</h3>
+            <pre id="ticket-texto" style="white-space: pre-wrap; font-family: monospace; font-size: 0.88rem; margin-bottom: 12px;"></pre>
+            <button type="button" id="btn-descargar-ticket" class="boton" style="border: none; cursor: pointer; padding: 8px 14px;">
+              Descargar ticket
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <section id="vista-mis-pedidos" style="display: none; background: white; padding: 20px; border-radius: 10px; box-shadow: var(--sombra);">
+        <h2 style="color: var(--color-primario-oscuro); margin-bottom: 12px;">Historial de Pedidos</h2>
+        <div id="lista-mis-pedidos" style="display: grid; gap: 12px;">
+          <p>Cargando tus pedidos...</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <p>Buffet Express - Sistema local</p>
+  </footer>
+
+  <script>
+    const STORAGE_ALUMNO = 'buffet_alumno_sesion';
+    let aliasBuffet = 'buffet.express';
+
+    let alumnoActual = null;
+    let productos = [];
+    let carrito = [];
+    let ultimoTicket = null;
+    let comprobanteData = '';
+    let resultadoOcr = { valido: false, resumen: '', texto: '' };
+
+    function cargarAliasActual() {
+      fetch('/api/config/alias')
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.alias) {
+            aliasBuffet = data.alias;
+            document.getElementById('alias_fijo').textContent = aliasBuffet;
+            if (resultadoOcr.texto) {
+              validarComprobanteConTexto(resultadoOcr.texto);
+            }
+          }
+        });
+    }
+
+    function calcularTotalCarrito() {
+      return carrito.reduce((acc, it) => acc + (Number(it.precio) * Number(it.cantidad)), 0);
+    }
+
+    function normalizarTexto(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function validarComprobanteConTexto(textoCrudo) {
+      const textoNorm = normalizarTexto(textoCrudo);
+      const ahora = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const diaHoy = `${pad(ahora.getDate())}/${pad(ahora.getMonth() + 1)}/${ahora.getFullYear()}`;
+      const diaCorto = `${pad(ahora.getDate())}/${pad(ahora.getMonth() + 1)}/${String(ahora.getFullYear()).slice(-2)}`;
+      const diaIso = `${ahora.getFullYear()}-${pad(ahora.getMonth() + 1)}-${pad(ahora.getDate())}`;
+
+      const okDia = textoNorm.includes(diaHoy) || textoNorm.includes(diaCorto) || textoNorm.includes(diaIso);
+
+      const horasMatches = [...String(textoCrudo || '').matchAll(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g)];
+      let okHora = false;
+      const minutosActuales = ahora.getHours() * 60 + ahora.getMinutes();
+      for (const m of horasMatches) {
+        const minComp = Number(m[1]) * 60 + Number(m[2]);
+        if (Math.abs(minComp - minutosActuales) <= 180) {
+          okHora = true;
+          break;
+        }
+      }
+
+      const aliasNorm = normalizarTexto(aliasBuffet);
+      const okDestinatario = textoNorm.includes(aliasNorm);
+
+      const nombreNorm = normalizarTexto(alumnoActual?.nombre);
+      const partesNombre = nombreNorm.split(' ').filter(p => p.length >= 3);
+      const dniNorm = normalizarTexto(alumnoActual?.dni).replace(/\D/g, '');
+      const textoSoloDigitos = textoNorm.replace(/\D/g, '');
+      const coincideNombre = partesNombre.length > 0 && partesNombre.every(parte => textoNorm.includes(parte));
+      const coincideDni = dniNorm.length >= 6 && textoSoloDigitos.includes(dniNorm);
+      const okRemitente = coincideNombre || coincideDni;
+
+      const totalEsperado = calcularTotalCarrito();
+      const montosDetectados = [...String(textoCrudo || '').matchAll(/\$?\s*(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,2})?|\d+)/g)]
+        .map(m => Number(String(m[1]).replace(/\./g, '').replace(',', '.')))
+        .filter(n => !Number.isNaN(n) && n > 0);
+      const okMonto = totalEsperado > 0 && montosDetectados.some(n => Math.round(n) === Math.round(totalEsperado));
+
+      const checks = [
+        `${okDia ? '✔' : '✘'} Día (${diaHoy})`,
+        `${okHora ? '✔' : '✘'} Hora del comprobante`,
+        `${okDestinatario ? '✔' : '✘'} Alias (${aliasBuffet})`,
+        `${okRemitente ? '✔' : '✘'} Remitente (${alumnoActual?.nombre || ''} / DNI ${alumnoActual?.dni || ''})`,
+        `${okMonto ? '✔' : '✘'} Monto ($${totalEsperado})`
+      ];
+
+      const todoOk = okDia && okHora && okDestinatario && okRemitente && okMonto;
+
+      const box = document.getElementById('checklist-ocr');
+      box.style.display = 'block';
+      box.innerHTML = checks.join('<br>');
+
+      resultadoOcr = {
+        valido: todoOk,
+        resumen: checks.join(' | '),
+        texto: textoCrudo
+      };
+    }
+
+    async function procesarImagenConOcr(dataUrl) {
+      const estadoEl = document.getElementById('estado-ocr');
+      estadoEl.style.color = 'var(--color-primario-oscuro)';
+      estadoEl.textContent = 'Leyendo comprobante con OCR...';
+      resultadoOcr = { valido: false, resumen: '', texto: '' };
+
+      try {
+        const ret = await Tesseract.recognize(dataUrl, 'spa', {
+          logger: m => {
+            if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+              estadoEl.textContent = `Leyendo comprobante... ${Math.round(m.progress * 100)}%`;
+            }
+          }
+        });
+        const texto = ret?.data?.text || '';
+        validarComprobanteConTexto(texto);
+        if (resultadoOcr.valido) {
+          estadoEl.style.color = '#27ae60';
+          estadoEl.textContent = 'Comprobante verificado: se marcará Pago confirmado automáticamente.';
+        } else {
+          estadoEl.style.color = '#c0392b';
+          estadoEl.textContent = 'Faltan coincidencias en el comprobante: no se confirmará automáticamente.';
+        }
+      } catch {
+        estadoEl.style.color = '#c0392b';
+        estadoEl.textContent = 'No se pudo leer el comprobante con OCR.';
+      }
+    }
+
+    function actualizarVisibilidadComprobante() {
+      const metodo = document.getElementById('metodo_pago').value;
+      const bloque = document.getElementById('bloque-comprobante');
+      const inputFile = document.getElementById('archivo_comprobante');
+      if (metodo === 'transferencia') {
+        bloque.style.display = 'grid';
+        inputFile.required = true;
+        cargarAliasActual();
+      } else {
+        bloque.style.display = 'none';
+        inputFile.required = false;
+        inputFile.value = '';
+        comprobanteData = '';
+        resultadoOcr = { valido: false, resumen: '', texto: '' };
+        document.getElementById('estado-ocr').textContent = '';
+        document.getElementById('checklist-ocr').style.display = 'none';
+      }
+    }
+
+    document.getElementById('metodo_pago').addEventListener('change', actualizarVisibilidadComprobante);
+
+    document.getElementById('archivo_comprobante').addEventListener('change', function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) {
+        comprobanteData = '';
+        resultadoOcr = { valido: false, resumen: '', texto: '' };
+        document.getElementById('estado-ocr').textContent = '';
+        document.getElementById('checklist-ocr').style.display = 'none';
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        alert('El comprobante debe pesar menos de 5 MB.');
+        e.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function () {
+        comprobanteData = String(reader.result || '');
+        procesarImagenConOcr(comprobanteData);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function guardarSesionAlumno(datos) {
+      alumnoActual = datos;
+      localStorage.setItem(STORAGE_ALUMNO, JSON.stringify(datos));
+      aplicarEstadoSesion();
+    }
+
+    function limpiarSesionAlumno() {
+      alumnoActual = null;
+      carrito = [];
+      localStorage.removeItem(STORAGE_ALUMNO);
+      aplicarEstadoSesion();
+    }
+
+    function aplicarEstadoSesion() {
+      const loginSec = document.getElementById('panel-login-alumno');
+      const menuSec = document.getElementById('contenido-menu');
+      const badge = document.getElementById('badge-alumno');
+      const btnCambiar = document.getElementById('btn-cambiar-alumno');
+      const resumen = document.getElementById('resumen-alumno');
+
+      if (!alumnoActual) {
+        loginSec.style.display = 'block';
+        menuSec.style.display = 'none';
+        badge.style.display = 'none';
+        btnCambiar.style.display = 'none';
+        return;
+      }
+
+      loginSec.style.display = 'none';
+      menuSec.style.display = 'grid';
+      badge.style.display = 'inline';
+      badge.textContent = `${alumnoActual.nombre} (${alumnoActual.curso})`;
+      btnCambiar.style.display = 'inline-block';
+      resumen.innerHTML = `
+        <strong>Alumno:</strong> ${alumnoActual.nombre} &nbsp;|&nbsp;
+        <strong>Curso:</strong> ${alumnoActual.curso}<br>
+        <strong>DNI:</strong> ${alumnoActual.dni} &nbsp;|&nbsp;
+        <strong>Gmail:</strong> ${alumnoActual.gmail}
+      `;
+
+      cargarAliasActual();
+      actualizarVisibilidadComprobante();
+      renderCarrito();
+      cargarMenu();
+      cargarRecreos();
+    }
+
+    document.getElementById('form-login-alumno').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const gmail = document.getElementById('login_gmail').value.trim();
+      const nombre = document.getElementById('login_nombre').value.trim();
+      const curso = document.getElementById('login_curso').value.trim();
+      const dni = document.getElementById('login_dni').value.trim();
+
+      if (!gmail || !nombre || !curso || !dni) return;
+      guardarSesionAlumno({ gmail, nombre, curso, dni });
+    });
+
+    document.getElementById('btn-cambiar-alumno').addEventListener('click', function () {
+      if (alumnoActual) {
+        document.getElementById('login_gmail').value = alumnoActual.gmail || '';
+        document.getElementById('login_nombre').value = alumnoActual.nombre || '';
+        document.getElementById('login_curso').value = alumnoActual.curso || '';
+        document.getElementById('login_dni').value = alumnoActual.dni || '';
+      }
+      limpiarSesionAlumno();
+    });
+
+    document.getElementById('tab-menu').addEventListener('click', function () {
+      document.getElementById('vista-hacer-pedido').style.display = 'grid';
+      document.getElementById('vista-mis-pedidos').style.display = 'none';
+      this.style.background = 'var(--color-primario)';
+      this.style.color = 'white';
+      document.getElementById('tab-mis-pedidos').style.background = 'white';
+      document.getElementById('tab-mis-pedidos').style.color = 'black';
+    });
+
+    document.getElementById('tab-mis-pedidos').addEventListener('click', function () {
+      document.getElementById('vista-hacer-pedido').style.display = 'none';
+      document.getElementById('vista-mis-pedidos').style.display = 'block';
+      this.style.background = 'var(--color-primario)';
+      this.style.color = 'white';
+      document.getElementById('tab-menu').style.background = 'white';
+      document.getElementById('tab-menu').style.color = 'black';
+      cargarMisPedidos();
+    });
+
+    function cargarMenu() {
+      fetch('/api/productos')
+        .then(res => res.json())
+        .then(data => {
+          productos = data;
+          const cont = document.getElementById('lista-productos');
+          if (!productos.length) {
+            cont.innerHTML = '<p>No hay productos disponibles.</p>';
+            return;
+          }
+
+          cont.innerHTML = productos.map(p => {
+            const stockDisp = Number(p.stock ?? 0);
+            const sinStock = stockDisp <= 0;
+            return `
+              <div style="background: white; padding: 15px; border-radius: 10px; box-shadow: var(--sombra); display: flex; flex-direction: column; justify-content: space-between; gap: 10px; opacity: ${sinStock ? '0.65' : '1'};">
+                <div>
+                  <h3 style="color: var(--color-primario-oscuro); margin-bottom: 4px;">${p.nombre}</h3>
+                  <p style="color: var(--color-texto-suave); font-size: 0.88rem; margin-bottom: 8px;">${p.descripcion || ''}</p>
+                  <small style="color: var(--color-texto-suave);">Stock: ${stockDisp}</small>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <strong>$${p.precio}</strong>
+                  <button type="button" class="boton" onclick="agregarAlCarrito(${p.id})" ${sinStock ? 'disabled' : ''} style="border: none; cursor: ${sinStock ? 'not-allowed' : 'pointer'}; padding: 6px 12px;">
+                    ${sinStock ? 'Sin stock' : 'Agregar'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        });
+    }
+
+    function cargarRecreos() {
+      fetch('/api/recreos')
+        .then(res => res.json())
+        .then(data => {
+          const sel = document.getElementById('recreo_id');
+          if (!data.length) {
+            sel.innerHTML = '<option value="">Sin recreos activos</option>';
+            return;
+          }
+          sel.innerHTML = '<option value="">Seleccioná un recreo</option>' + data.map(r =>
+            `<option value="${r.id}">${r.nombre} (${r.hora_inicio} hs)</option>`
+          ).join('');
+        });
+    }
+
+    function agregarAlCarrito(id) {
+      const prod = productos.find(p => p.id === id);
+      if (!prod) return;
+      const maxStock = Number(prod.stock ?? 0);
+      if (maxStock <= 0) return;
+
+      const existente = carrito.find(item => item.id === id);
+      if (existente) {
+        if (existente.cantidad >= maxStock) {
+          alert(`Solo hay ${maxStock} unidad(es) disponibles de ${prod.nombre}.`);
+          return;
+        }
+        existente.cantidad += 1;
+      } else {
+        carrito.push({ id: prod.id, nombre: prod.nombre, precio: prod.precio, cantidad: 1, maxStock });
+      }
+      renderCarrito();
+    }
+
+    function cambiarCantidad(id, delta) {
+      const item = carrito.find(it => it.id === id);
+      if (!item) return;
+      const prod = productos.find(p => p.id === id);
+      const maxStock = prod ? Number(prod.stock ?? item.cantidad) : item.cantidad;
+
+      if (delta > 0 && item.cantidad >= maxStock) {
+        alert(`No podés agregar más de ${maxStock} unidad(es) de ${item.nombre}.`);
+        return;
+      }
+
+      item.cantidad += delta;
+      if (item.cantidad <= 0) {
+        carrito = carrito.filter(it => it.id !== id);
+      }
+      renderCarrito();
+    }
+
+    function renderCarrito() {
+      const cont = document.getElementById('carrito-items');
+      const totalEl = document.getElementById('carrito-total');
+
+      if (!carrito.length) {
+        cont.innerHTML = '<p style="color: var(--color-texto-suave);">El carrito está vacío.</p>';
+        totalEl.textContent = 'Total: $0';
+        if (resultadoOcr.texto) validarComprobanteConTexto(resultadoOcr.texto);
+        return;
+      }
+
+      cont.innerHTML = carrito.map(it => `
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; gap: 10px;">
+          <span>${it.nombre} ($${it.precio} c/u)</span>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button type="button" onclick="cambiarCantidad(${it.id}, -1)" style="padding: 2px 8px; cursor: pointer;">-</button>
+            <strong>${it.cantidad}</strong>
+            <button type="button" onclick="cambiarCantidad(${it.id}, 1)" style="padding: 2px 8px; cursor: pointer;">+</button>
+            <span style="min-width: 70px; text-align: right; font-weight: bold;">$${it.precio * it.cantidad}</span>
+          </div>
+        </div>
+      `).join('');
+
+      totalEl.textContent = `Total: $${calcularTotalCarrito()}`;
+      if (resultadoOcr.texto) validarComprobanteConTexto(resultadoOcr.texto);
+    }
+
+    function armarTextoTicket(pedido) {
+      const total = pedido.items.reduce((acc, it) => acc + (it.precio * it.cantidad), 0);
+      const lineasItems = pedido.items
+        .map(it => `- ${it.cantidad}x ${it.nombre} ($${it.precio} c/u) = $${it.cantidad * it.precio}`)
+        .join('\n');
+
+      return [
+        '========================================',
+        '           BUFFET EXPRESS',
+        '       COMPROBANTE DE PEDIDO',
+        '========================================',
+        `Código:  ${pedido.codigo}`,
+        `Fecha:   ${pedido.fecha || new Date().toLocaleString('es-AR')}`,
+        `Alumno:  ${pedido.alumno_nombre}`,
+        `Curso:   ${pedido.curso}`,
+        `DNI:     ${pedido.dni}`,
+        `Gmail:   ${pedido.gmail}`,
+        `Recreo:  ${pedido.recreo_texto || (pedido.recreo_nombre + ' (' + pedido.hora_inicio + ' hs)')}`,
+        `Pago:    ${pedido.metodo_pago}`,
+        '----------------------------------------',
+        'DETALLE:',
+        lineasItems,
+        '----------------------------------------',
+        `TOTAL A PAGAR: $${total}`,
+        '========================================'
+      ].join('\n');
+    }
+
+    function mostrarTicketEnPagina(pedido) {
+      ultimoTicket = pedido;
+      document.getElementById('ticket-texto').textContent = armarTextoTicket(pedido);
+      document.getElementById('ticket-box').style.display = 'block';
+    }
+
+    function descargarTicketObjeto(pedido) {
+      const contenido = armarTextoTicket(pedido);
+      const blob = new Blob([contenido], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${pedido.codigo}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('btn-descargar-ticket').addEventListener('click', function () {
+      if (ultimoTicket) descargarTicketObjeto(ultimoTicket);
+    });
+
+    function cargarMisPedidos() {
+      if (!alumnoActual) return;
+      const url = `/api/pedidos/mis-pedidos?dni=${encodeURIComponent(alumnoActual.dni)}&gmail=${encodeURIComponent(alumnoActual.gmail)}`;
+      fetch(url)
+        .then(res => res.json())
+        .then(pedidos => {
+          const cont = document.getElementById('lista-mis-pedidos');
+          if (!pedidos.length) {
+            cont.innerHTML = '<p style="color: var(--color-texto-suave);">No realizaste ningún pedido todavía.</p>';
+            return;
+          }
+
+          window.pedidosCache = pedidos;
+
+          cont.innerHTML = pedidos.map((p, index) => {
+            const totalCalculado = Number(p.total) > 0
+              ? Number(p.total)
+              : (p.items || []).reduce((acc, it) => acc + (Number(it.precio || 0) * Number(it.cantidad || 0)), 0);
+
+            const itemsHtml = (p.items || [])
+              .map(it => `<li>${it.cantidad}x ${it.nombre} ($${it.precio * it.cantidad})</li>`)
+              .join('');
+
+            return `
+              <div style="border: 1px solid #eee; padding: 14px; border-radius: 8px; display: grid; gap: 8px;">
+                <div style="display: flex; justify-content: space-between; flex-wrap: wrap;">
+                  <strong>${p.codigo}</strong>
+                  <span style="font-weight: bold; color: ${p.estado === 'entregado' ? '#27ae60' : p.estado === 'listo' ? '#e67e22' : '#7f8c8d'};">
+                    ESTADO: ${p.estado.toUpperCase()}
+                  </span>
+                </div>
+                <div style="font-size: 0.88rem; color: var(--color-texto-suave);">
+                  Recreo: ${p.recreo_nombre || '-'} (${p.hora_inicio || ''}) | Pago: ${p.metodo_pago} ${p.pago_confirmado ? '(Confirmado)' : '(Pendiente)'}
+                </div>
+                <ul style="margin-left: 18px; font-size: 0.88rem;">${itemsHtml}</ul>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <strong style="font-size: 1.15rem;">Total: $${totalCalculado}</strong>
+                  <button type="button" class="boton" onclick="descargarTicketCache(${index})" style="padding: 5px 10px; border: none; cursor: pointer; font-size: 0.85rem;">
+                    Descargar ticket .txt
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        });
+    }
+
+    function descargarTicketCache(idx) {
+      if (window.pedidosCache && window.pedidosCache[idx]) {
+        descargarTicketObjeto(window.pedidosCache[idx]);
+      }
+    }
+
+    document.getElementById('form-pedido').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const msg = document.getElementById('mensaje-pedido');
+
+      if (!alumnoActual) {
+        msg.style.color = '#c0392b';
+        msg.textContent = 'Primero iniciá sesión con Gmail, nombre y apellido, curso y DNI.';
+        return;
+      }
+
+      if (!carrito.length) {
+        msg.style.color = '#c0392b';
+        msg.textContent = 'Agregá al menos un producto al carrito antes de confirmar.';
+        return;
+      }
+
+      const recreoSel = document.getElementById('recreo_id');
+      const recreo_id = Number(recreoSel.value);
+      const recreo_texto = recreoSel.options[recreoSel.selectedIndex]?.text || '';
+      const metodo_pago = document.getElementById('metodo_pago').value;
+
+      if (metodo_pago === 'transferencia' && !comprobanteData) {
+        msg.style.color = '#c0392b';
+        msg.textContent = 'Adjuntá el comprobante de transferencia antes de confirmar.';
+        return;
+      }
+
+      const itemsSnapshot = carrito.map(it => ({ ...it }));
+
+      fetch('/api/pedidos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          alumno_nombre: alumnoActual.nombre,
+          curso: alumnoActual.curso,
+          dni: alumnoActual.dni,
+          gmail: alumnoActual.gmail,
+          recreo_id,
+          metodo_pago,
+          comprobante: comprobanteData,
+          pago_confirmado_ocr: metodo_pago === 'transferencia' && resultadoOcr.valido ? 1 : 0,
+          verificacion_pago: resultadoOcr.resumen || '',
+          items: itemsSnapshot
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (!data.ok) {
+          msg.style.color = '#c0392b';
+          msg.textContent = data.mensaje || 'Error al registrar el pedido.';
+          return;
+        }
+
+        msg.style.color = '#27ae60';
+        msg.textContent = `Pedido confirmado. Código: ${data.codigo}`;
+
+        mostrarTicketEnPagina({
+          codigo: data.codigo,
+          fecha: new Date().toLocaleString('es-AR'),
+          alumno_nombre: alumnoActual.nombre,
+          curso: alumnoActual.curso,
+          dni: alumnoActual.dni,
+          gmail: alumnoActual.gmail,
+          recreo_texto,
+          metodo_pago,
+          items: itemsSnapshot
+        });
+
+        carrito = [];
+        comprobanteData = '';
+        resultadoOcr = { valido: false, resumen: '', texto: '' };
+        document.getElementById('archivo_comprobante').value = '';
+        document.getElementById('estado-ocr').textContent = '';
+        document.getElementById('checklist-ocr').style.display = 'none';
+        renderCarrito();
+        cargarMenu();
+        document.getElementById('recreo_id').value = '';
+        actualizarVisibilidadComprobante();
+      })
+      .catch(() => {
+        msg.style.color = '#c0392b';
+        msg.textContent = 'No se pudo conectar con el servidor.';
+      });
+    });
+
+    const sesionGuardada = localStorage.getItem(STORAGE_ALUMNO);
+    if (sesionGuardada) {
+      try {
+        alumnoActual = JSON.parse(sesionGuardada);
+      } catch {
+        alumnoActual = null;
+      }
+    }
+    aplicarEstadoSesion();
+  </script>
+</body>
+</html>
